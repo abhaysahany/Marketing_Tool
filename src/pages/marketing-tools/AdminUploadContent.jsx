@@ -7,6 +7,11 @@ import { apiRequest, getStoredToken } from '../../services/api';
 import '../StrategyManagement.css';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024;
+
+function formatMb(bytes) {
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 export default function AdminUploadContent() {
   const navigate = useNavigate();
@@ -71,7 +76,12 @@ export default function AdminUploadContent() {
         if (!videoFile && !videoUrl.trim()) {
           throw new Error('Please upload a video file or enter a YouTube URL.');
         }
-        if (videoFile) formData.append('video', videoFile);
+        if (videoFile) {
+          if (videoFile.size > MAX_VIDEO_SIZE_BYTES) {
+            throw new Error(`Video size is ${formatMb(videoFile.size)}. Maximum allowed size is 50 MB.`);
+          }
+          formData.append('video', videoFile);
+        }
         if (videoUrl.trim()) formData.append('video_url', videoUrl.trim());
         if (defaultCaption.trim()) formData.append('default_caption', defaultCaption.trim());
       }
@@ -89,10 +99,14 @@ export default function AdminUploadContent() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || 'Upload failed.');
 
+      const compressionNote = data.compression?.compressed
+        ? ` (Compressed ${formatMb(data.compression.original_size)} → ${formatMb(data.compression.compressed_size)})`
+        : '';
+
       setMessage(
         isAdmin
-          ? `"${title}" uploaded and published directly to the library!`
-          : `"${title}" submitted for Admin approval! Once approved, it will appear in the library.`
+          ? `"${title}" uploaded and published directly to the library!${compressionNote}`
+          : `"${title}" submitted for Admin approval! Once approved, it will appear in the library.${compressionNote}`
       );
       setTitle('');
       setTextBody('');
@@ -286,14 +300,24 @@ export default function AdminUploadContent() {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">OR Upload Video File (MP4/WebM)</label>
+                <label className="form-label">OR Upload Video File (MP4/WebM · Max 50 MB)</label>
                 <input
                   type="file"
                   accept="video/mp4,video/webm,video/quicktime"
                   className="form-input"
                   style={{ paddingTop: 7 }}
                   placeholder="Choose video file"
-                  onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    if (file && file.size > MAX_VIDEO_SIZE_BYTES) {
+                      setError(`Selected video is ${formatMb(file.size)}. Maximum allowed size is 50 MB.`);
+                      e.target.value = '';
+                      setVideoFile(null);
+                      return;
+                    }
+                    setError('');
+                    setVideoFile(file);
+                  }}
                 />
               </div>
               <div className="form-group">
@@ -314,7 +338,9 @@ export default function AdminUploadContent() {
               <Upload size={15} />
               <span>
                 {saving
-                  ? 'Uploading...'
+                  ? uploadType === 'video' && videoFile
+                    ? 'Uploading & Compressing...'
+                    : 'Uploading...'
                   : isAdmin
                   ? `Publish ${uploadType.toUpperCase()} Content`
                   : `Submit ${uploadType.toUpperCase()} for Approval`}
