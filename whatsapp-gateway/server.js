@@ -7,8 +7,10 @@ import cors from 'cors';
 import pino from 'pino';
 import QRCode from 'qrcode';
 import makeWASocket, {
+  Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  makeCacheableSignalKeyStore,
   useMultiFileAuthState,
 } from '@whiskeysockets/baileys';
 
@@ -42,6 +44,15 @@ function normalizePhone(rawPhone) {
   if (digits.length === 10) return `91${digits}`;
   if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
   return digits;
+}
+
+function detectImageMime(buffer) {
+  if (!buffer || buffer.length < 4) return 'image/png';
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
+  if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) return 'image/png';
+  if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46) return 'image/gif';
+  if (buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46) return 'image/webp';
+  return 'image/png';
 }
 
 function requireApiKey(req, res, next) {
@@ -92,6 +103,7 @@ async function startSession(sessionId) {
   };
   sessions.set(sessionId, entry);
 
+  const logger = pino({ level: 'silent' });
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
 
   let version;
@@ -104,10 +116,16 @@ async function startSession(sessionId) {
 
   const sock = makeWASocket({
     ...(version ? { version } : {}),
-    auth: state,
-    logger: pino({ level: 'silent' }),
+    auth: {
+      creds: state.creds,
+      keys: makeCacheableSignalKeyStore(state.keys, logger),
+    },
+    logger,
     printQRInTerminal: false,
-    browser: ['Marketing Suite', 'Chrome', '1.0.0'],
+    browser: Browsers.macOS('Desktop'),
+    markOnlineOnConnect: false,
+    syncFullHistory: false,
+    getMessage: async () => undefined,
   });
 
   entry.sock = sock;
@@ -225,13 +243,29 @@ app.post('/session/send', requireApiKey, async (req, res) => {
       return res.status(422).json({ message: 'Invalid recipient phone number.' });
     }
 
-    const jid = `${normalized}@s.whatsapp.net`;
+    let jid = `${normalized}@s.whatsapp.net`;
+    try {
+      const [check] = await entry.sock.onWhatsApp(normalized);
+      if (check && check.exists === false) {
+        return res.status(422).json({
+          message: `Number +${normalized} is not registered on WhatsApp.`,
+        });
+      }
+      if (check?.jid) {
+        jid = check.jid;
+      }
+    } catch {
+      // Fallback to standard JID if onWhatsApp lookup fails
+    }
+
     let sent;
 
     if (imageBase64) {
       const buffer = Buffer.from(imageBase64, 'base64');
+      const mimetype = detectImageMime(buffer);
       sent = await entry.sock.sendMessage(jid, {
         image: buffer,
+        mimetype,
         caption: message || '',
       });
     } else {
@@ -247,6 +281,7 @@ app.post('/session/send', requireApiKey, async (req, res) => {
       message_id: sent?.key?.id || null,
     });
   } catch (err) {
+    console.error('[WhatsApp Send Error]', err);
     return res.status(500).json({ message: err.message || 'Failed to send WhatsApp message.' });
   }
 });

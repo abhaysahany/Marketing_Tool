@@ -361,28 +361,6 @@ export default function GenerateContent({ modeFilter = '' }) {
           </div>
         </div>
 
-        {visibleSubcategories.length > 0 && (
-          <div className="wa-subcat-strip">
-            <button
-              type="button"
-              className={`wa-sub-chip ${selectedSubcategoryId === '' ? 'active' : ''}`}
-              onClick={() => setSelectedSubcategoryId('')}
-            >
-              All
-            </button>
-            {visibleSubcategories.map((sub) => (
-              <button
-                key={sub.id}
-                type="button"
-                className={`wa-sub-chip ${String(selectedSubcategoryId) === String(sub.id) ? 'active' : ''}`}
-                onClick={() => setSelectedSubcategoryId(String(sub.id))}
-              >
-                {sub.name}
-              </button>
-            ))}
-          </div>
-        )}
-
         {loading ? (
           <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
             Loading uploaded content...

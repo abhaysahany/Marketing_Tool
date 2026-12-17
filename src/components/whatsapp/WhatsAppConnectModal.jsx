@@ -124,7 +124,7 @@ export default function WhatsAppConnectModal({ open, onClose, onConnected }) {
             </span>
             <h3 style={{ margin: 0, fontSize: 16 }}>Connect Your WhatsApp</h3>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose}>
+          <button type="button" className="header-icon-btn" onClick={onClose}>
             <X size={16} />
           </button>
         </div>
@@ -165,15 +165,15 @@ export default function WhatsAppConnectModal({ open, onClose, onConnected }) {
               <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
                 <button
                   type="button"
-                  className="btn-secondary"
-                  style={{ color: '#dc2626' }}
+                  className="btn btn-outline"
+                  style={{ color: '#dc2626', borderColor: '#fecaca' }}
                   onClick={handleDisconnect}
                   disabled={busy}
                 >
                   <LogOut size={14} />
                   <span>Disconnect</span>
                 </button>
-                <button type="button" className="btn-primary" onClick={onClose}>
+                <button type="button" className="btn btn-primary" onClick={onClose}>
                   <span>Done</span>
                 </button>
               </div>
@@ -201,8 +201,8 @@ export default function WhatsAppConnectModal({ open, onClose, onConnected }) {
                 cd whatsapp-gateway && npm start
               </pre>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                <button type="button" className="btn-secondary" onClick={onClose}>Close</button>
-                <button type="button" className="btn-primary" onClick={startQrSession} disabled={busy}>
+                <button type="button" className="btn btn-outline" onClick={onClose}>Close</button>
+                <button type="button" className="btn btn-primary" onClick={startQrSession} disabled={busy}>
                   <RefreshCw size={14} />
                   <span>Retry Connection</span>
                 </button>
@@ -275,7 +275,7 @@ export default function WhatsAppConnectModal({ open, onClose, onConnected }) {
                   <MessageCircle size={13} />
                   <span>Auto-checking every 3s...</span>
                 </span>
-                <button type="button" className="btn-secondary" onClick={startQrSession} disabled={busy}>
+                <button type="button" className="btn btn-outline" onClick={startQrSession} disabled={busy}>
                   <RefreshCw size={13} />
                   <span>Refresh QR</span>
                 </button>

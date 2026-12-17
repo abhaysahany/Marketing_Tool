@@ -116,7 +116,6 @@ const NAV_GROUPS = [
           { label: 'Image Content', path: '/marketing-tools/generate-image' },
           { label: 'Text Content', path: '/marketing-tools/generate-text' },
           { label: 'Category', path: '/marketing-tools/categories', adminOnly: true },
-          { label: 'Subcategory', path: '/marketing-tools/subcategories', adminOnly: true },
           { label: 'Upload Content', path: '/marketing-tools/upload-content' },
         ],
       },
