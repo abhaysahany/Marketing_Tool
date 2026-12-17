@@ -48,10 +48,12 @@ import {
   Line,
   Rect,
   Triangle,
+  cache,
   filters,
 } from 'fabric';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
+import { FONT_GROUPS } from './fontOptions';
 
 const CANVAS_PRESETS = [
   { label: '540 × 540 (1:1)', width: 540, height: 540 },
@@ -415,13 +417,39 @@ export default function AdvancedImageEditor({
     pushHistory();
   };
 
+  const ensureFontLoaded = useCallback((fontName, targetObj) => {
+    if (!fontName || typeof document === 'undefined' || !document.fonts?.load) return;
+    const size = targetObj?.fontSize || 28;
+    const style = targetObj?.fontStyle === 'italic' ? 'italic ' : '';
+    const weight = targetObj?.fontWeight || '400';
+
+    Promise.allSettled([
+      document.fonts.load(`${style}400 ${size}px "${fontName}"`),
+      document.fonts.load(`${style}${weight} ${size}px "${fontName}"`),
+    ]).then(() => {
+      cache.clearFontCache(fontName);
+      if (fabricRef.current && targetObj && targetObj.fontFamily === fontName) {
+        targetObj.initDimensions();
+        targetObj.setCoords();
+        fabricRef.current.requestRenderAll();
+      }
+    });
+  }, []);
+
   const updateSelectedProp = (prop, value) => {
     const canvas = fabricRef.current;
     const active = canvas?.getActiveObject();
     if (!active) return;
     active.set(prop, value);
+    if (prop === 'fontFamily') {
+      active.initDimensions();
+      active.setCoords();
+    }
     canvas.renderAll();
     pushHistory();
+    if (prop === 'fontFamily') {
+      ensureFontLoaded(value, active);
+    }
   };
 
   const toggleTextStyle = (style) => {
@@ -435,8 +463,13 @@ export default function AdvancedImageEditor({
     } else if (style === 'underline') {
       active.set('underline', !active.underline);
     }
+    active.initDimensions();
+    active.setCoords();
     canvas.renderAll();
     pushHistory();
+    if (style === 'bold' || style === 'italic') {
+      ensureFontLoaded(active.fontFamily, active);
+    }
   };
 
   const alignObject = (axis) => {
@@ -905,7 +938,7 @@ export default function AdvancedImageEditor({
                   <>
                     <select
                       className="form-select"
-                      style={{ height: 28, width: 112, fontSize: 12, padding: '0 6px' }}
+                      style={{ height: 28, width: 158, fontSize: 12, padding: '0 6px' }}
                       value={fontFamily}
                       onChange={(e) => {
                         setFontFamily(e.target.value);
@@ -913,11 +946,19 @@ export default function AdvancedImageEditor({
                       }}
                     >
                       <option value="" disabled>Font</option>
-                      <option value="Inter">Inter</option>
-                      <option value="Arial">Arial</option>
-                      <option value="Georgia">Georgia</option>
-                      <option value="Courier New">Courier</option>
-                      <option value="Impact">Impact</option>
+                      {FONT_GROUPS.map((group) => (
+                        <optgroup key={group.label} label={group.label}>
+                          {group.fonts.map((font) => (
+                            <option
+                              key={font.value}
+                              value={font.value}
+                              style={{ fontFamily: font.value }}
+                            >
+                              {font.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
                     </select>
                     <input
                       type="number"

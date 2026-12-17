@@ -7,6 +7,7 @@ use App\Models\MtCategory;
 use App\Models\MtContent;
 use App\Models\MtSavedContent;
 use App\Models\MtSubcategory;
+use App\Services\VideoCompressionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
 
 class MarketingToolsController extends Controller
 {
+    public function __construct(private readonly VideoCompressionService $videoCompression) {}
     public function categories(): JsonResponse
     {
         $categories = MtCategory::with('subcategories')
@@ -124,13 +126,13 @@ class MarketingToolsController extends Controller
         }
 
         $mediaPath = null;
+        $compression = null;
         if ($validated['content_type'] === 'image' && $request->hasFile('image')) {
             $stored = $request->file('image')->store('mt-contents', 'public');
             $mediaPath = '/storage/'.$stored;
         } elseif ($validated['content_type'] === 'video') {
             if ($request->hasFile('video')) {
-                $stored = $request->file('video')->store('mt-videos', 'public');
-                $mediaPath = '/storage/'.$stored;
+                [$mediaPath, $compression] = $this->storeAndCompressVideo($request);
             } else {
                 $mediaPath = $validated['video_url'];
             }
@@ -151,7 +153,10 @@ class MarketingToolsController extends Controller
             'created_by' => $request->user()?->id,
         ])->load(['category:id,name', 'subcategory:id,name']);
 
-        return response()->json(['content' => $content], 201);
+        return response()->json([
+            'content' => $content,
+            'compression' => $compression,
+        ], 201);
     }
 
     public function mySubmissions(Request $request): JsonResponse
@@ -174,15 +179,27 @@ class MarketingToolsController extends Controller
             'text_body' => ['required_if:content_type,text', 'nullable', 'string'],
             'default_caption' => ['nullable', 'string', 'max:255'],
             'image' => ['required_if:content_type,image', 'nullable', 'image', 'max:4096'],
-            'video_url' => ['required_if:content_type,video', 'nullable', 'url', 'max:500'],
+            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:51200'],
+            'video_url' => ['nullable', 'url', 'max:500'],
         ]);
 
+        if ($validated['content_type'] === 'video' && ! $request->hasFile('video') && empty($validated['video_url'])) {
+            return response()->json([
+                'message' => 'Please upload a video file or provide a YouTube video URL.',
+            ], 422);
+        }
+
         $mediaPath = null;
+        $compression = null;
         if ($validated['content_type'] === 'image' && $request->hasFile('image')) {
             $stored = $request->file('image')->store('mt-contents', 'public');
             $mediaPath = '/storage/'.$stored;
         } elseif ($validated['content_type'] === 'video') {
-            $mediaPath = $validated['video_url'];
+            if ($request->hasFile('video')) {
+                [$mediaPath, $compression] = $this->storeAndCompressVideo($request);
+            } else {
+                $mediaPath = $validated['video_url'];
+            }
         }
 
         $content = MtContent::create([
@@ -198,7 +215,23 @@ class MarketingToolsController extends Controller
             'created_by' => $request->user()->id,
         ])->load(['category:id,name', 'subcategory:id,name']);
 
-        return response()->json(['submission' => $content], 201);
+        return response()->json([
+            'submission' => $content,
+            'compression' => $compression,
+        ], 201);
+    }
+
+    /**
+     * Store an uploaded video on the public disk and compress it via FFmpeg.
+     *
+     * @return array{0: string, 1: array{path: string, compressed: bool, original_size: int, compressed_size: int}}
+     */
+    private function storeAndCompressVideo(Request $request): array
+    {
+        $stored = $request->file('video')->store('mt-videos', 'public');
+        $result = $this->videoCompression->compressPublicVideo($stored);
+
+        return ['/storage/'.$result['path'], $result];
     }
 
     public function approvals(Request $request): JsonResponse
