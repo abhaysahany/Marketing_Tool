@@ -1,0 +1,297 @@
+.strategy-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.strategy-stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.strategy-stat-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.strategy-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.strategy-stat-sub {
+  font-size: 11.5px;
+  color: var(--primary);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.strategy-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.strategy-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.strategy-tab-btn {
+  padding: 13px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.strategy-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.strategy-tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.strategy-table-wrap {
+  overflow-x: auto;
+}
+
+.strategy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.strategy-table th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.strategy-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  vertical-align: top;
+}
+
+.strategy-table tr:hover td {
+  background-color: #fafbff;
+}
+
+.code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-active,
+.status-completed {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.status-planned,
+.status-in-progress,
+.status-idea {
+  background: #eef0ff;
+  color: #4f46e5;
+}
+
+.status-not-started,
+.status-paused,
+.status-on-hold {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.status-blocked,
+.status-cancelled,
+.status-dropped,
+.status-high {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.status-medium {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.status-low {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 80;
+}
+
+.modal-card {
+  background: var(--bg-surface);
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Genealogy Tree */
+.genealogy-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.genealogy-strategy-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.genealogy-strategy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  background: linear-gradient(90deg, #f8faff 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+}
+
+.genealogy-campaigns-branch {
+  padding: 16px 20px 18px 28px;
+  border-left: 2px solid #c7d2fe;
+  margin-left: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.genealogy-campaign-node {
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 14px 16px;
+}
+
+.genealogy-campaign-node::before {
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: 22px;
+  width: 28px;
+  height: 2px;
+  background: #c7d2fe;
+}
+
+.genealogy-tactics-branch {
+  margin-top: 12px;
+  padding-left: 18px;
+  border-left: 2px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.genealogy-tactic-leaf {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+}
+
+.genealogy-tactic-leaf::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 50%;
+  width: 18px;
+  height: 1px;
+  background: #cbd5e1;
+}
