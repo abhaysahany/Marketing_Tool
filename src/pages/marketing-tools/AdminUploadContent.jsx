@@ -207,29 +207,12 @@ export default function AdminUploadContent() {
               <select
                 className="form-select"
                 value={categoryId}
-                onChange={(e) => {
-                  setCategoryId(e.target.value);
-                  setSubcategoryId('');
-                }}
+                onChange={(e) => setCategoryId(e.target.value)}
                 required
               >
                 <option value="" disabled>Select category</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Subcategory</label>
-              <select
-                className="form-select"
-                value={subcategoryId}
-                onChange={(e) => setSubcategoryId(e.target.value)}
-              >
-                <option value="">Select subcategory (optional)</option>
-                {subcategories.map((sc) => (
-                  <option key={sc.id} value={sc.id}>{sc.name}</option>
                 ))}
               </select>
             </div>
@@ -358,7 +341,6 @@ export default function AdminUploadContent() {
                   <th>Title</th>
                   <th>Type</th>
                   <th>Category</th>
-                  <th>Subcategory</th>
                   <th>Status</th>
                   {isAdmin && <th>Action</th>}
                 </tr>
@@ -380,7 +362,6 @@ export default function AdminUploadContent() {
                       </span>
                     </td>
                     <td>{item.category?.name || '—'}</td>
-                    <td>{item.subcategory?.name || 'General'}</td>
                     <td>
                       <span
                         className={`status-pill ${

@@ -238,8 +238,8 @@ export default function AdminSettings() {
                   />
                   <button
                     type="button"
-                    className="btn-secondary"
-                    style={{ padding: '5px 10px', fontSize: 12, color: '#dc2626' }}
+                    className="btn btn-outline"
+                    style={{ padding: '5px 10px', fontSize: 12, color: '#dc2626', borderColor: '#fecaca' }}
                     onClick={() => {
                       setLogoFile(null);
                       setLogoPreview('');
@@ -266,7 +266,7 @@ export default function AdminSettings() {
                 </div>
               )}
 
-              <label className="btn-secondary" style={{ cursor: 'pointer', display: 'inline-flex', fontSize: 12.5 }}>
+              <label className="btn btn-outline" style={{ cursor: 'pointer', display: 'inline-flex', fontSize: 12.5 }}>
                 <Upload size={14} />
                 <span>Upload Logo</span>
                 <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg" onChange={handleLogoChange} hidden />
@@ -303,8 +303,8 @@ export default function AdminSettings() {
                   />
                   <button
                     type="button"
-                    className="btn-secondary"
-                    style={{ padding: '5px 10px', fontSize: 12, color: '#dc2626' }}
+                    className="btn btn-outline"
+                    style={{ padding: '5px 10px', fontSize: 12, color: '#dc2626', borderColor: '#fecaca' }}
                     onClick={() => {
                       setFaviconFile(null);
                       setFaviconPreview('');
@@ -331,7 +331,7 @@ export default function AdminSettings() {
                 </div>
               )}
 
-              <label className="btn-secondary" style={{ cursor: 'pointer', display: 'inline-flex', fontSize: 12.5 }}>
+              <label className="btn btn-outline" style={{ cursor: 'pointer', display: 'inline-flex', fontSize: 12.5 }}>
                 <Upload size={14} />
                 <span>Upload Favicon</span>
                 <input type="file" accept=".png,.svg,.ico,.webp" onChange={handleFaviconChange} hidden />
@@ -340,7 +340,7 @@ export default function AdminSettings() {
           </div>
 
           <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="submit" className="btn-primary" disabled={saving}>
+            <button type="submit" className="btn btn-primary" disabled={saving}>
               <Save size={15} />
               <span>{saving ? 'Saving Settings...' : 'Save Project Settings'}</span>
             </button>
